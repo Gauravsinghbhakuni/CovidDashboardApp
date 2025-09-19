@@ -1,0 +1,39 @@
+﻿body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    margin-top: 50px;
+}
+
+input {
+    padding: 10px;
+    width: 200px;
+}
+
+button {
+    padding: 10px 20px;
+    margin: 5px;
+    background-color: #ff4d4d;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+    button:hover {
+        background-color: #cc0000;
+    }
+
+#statsResult {
+    border: 1px solid #ddd;
+    padding: 20px;
+    display: inline-block;
+    margin-top: 20px;
+    border-radius: 10px;
+    background-color: #f2f2f2;
+   
+}
+
+#covidChart {
+    max-width: 90%;
+    margin: 0 auto;
+}
+

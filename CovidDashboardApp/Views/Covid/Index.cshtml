@@ -1,0 +1,111 @@
+﻿@{
+    ViewBag.Title = "COVID-19 Dashboard";
+}
+
+<h2>COVID-19 Dashboard</h2>
+
+<div>
+    <button onclick="getGlobalStats()">Global Stats</button>
+    <input type="text" id="countryInput" placeholder="Enter country name" />
+    <button onclick="getCountryStats()">Search Country</button>
+</div>
+
+<div id="statsResult" style="margin-top:20px;"></div>
+
+<canvas id="covidChart" width="800" height="400" style="margin-top:30px;"></canvas>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    var chart;
+
+    function displayStats(data) {
+        if (!data) {
+            $("#statsResult").html("<p>Country not found!</p>");
+            return;
+        }
+
+        var html = `
+            ${data.Country ? "<h3>" + data.Country + "</h3>" : "<h3>Global Stats</h3>"}
+            <p>Total Cases: ${data.Cases}</p>
+            <p>Recovered: ${data.Recovered}</p>
+            <p>Deaths: ${data.Deaths}</p>
+            <p>Active Cases: ${data.Active}</p>
+            <p>Today's Cases: ${data.TodayCases}</p>
+            <p>Today's Deaths: ${data.TodayDeaths}</p>
+        `;
+        $("#statsResult").html(html);
+    }
+
+    function getGlobalStats() {
+        $.ajax({
+            url: '/Covid/GetGlobalStats',
+            type: 'GET',
+            success: function (data) {
+                displayStats(data);
+                $("#covidChart").hide();
+            }
+        });
+    }
+
+    function getCountryStats() {
+        var country = $("#countryInput").val();
+        if (!country) {
+            alert("Enter country name");
+            return;
+        }
+        $.ajax({
+            url: '/Covid/GetCountryStats',
+            type: 'GET',
+            data: { country: country },
+            success: function (data) {
+                displayStats(data);
+                getCountryTrend(country);
+            }
+        });
+    }
+
+    function getCountryTrend(country) {
+        $.ajax({
+            url: '/Covid/GetCountryTrend',
+            type: 'GET',
+            data: { country: country },
+            success: function (data) {
+                if (!data) return;
+                var labels = data.dates;
+                var cases = data.cases;
+                var deaths = data.deaths;
+                var recovered = data.recovered;
+
+                $("#covidChart").show();
+
+                if (chart) chart.destroy();
+
+                var ctx = document.getElementById('covidChart').getContext('2d');
+                chart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            { label: 'Cases', data: cases, borderColor: 'orange', fill: false },
+                            { label: 'Deaths', data: deaths, borderColor: 'red', fill: false },
+                            { label: 'Recovered', data: recovered, borderColor: 'green', fill: false }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { position: 'top' },
+                            title: { display: true, text: 'COVID-19 Last 30 Days Trend' }
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+    $(document).ready(function () {
+        $("#covidChart").hide();
+    });
+</script>
